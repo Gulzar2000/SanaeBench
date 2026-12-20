@@ -1,6 +1,9 @@
-# SanaeBench v1.0
-
-> **An Evaluation Benchmark for Sanae-Oriented Intelligence**
+<div align="center">
+  <img src="docs/images/sanae_th123_normal.png" alt="东风谷早苗（东方非想天则 黄昏绘）" width="240" />
+  <h1>SanaeBench v1.0</h1>
+  <p><strong>An Evaluation Benchmark for Sanae-Oriented Intelligence</strong></p>
+  <p>面向消费级显卡本地部署的小型语言模型与多模态模型评测基准</p>
+</div>
 
 面向消费级显卡本地部署的小型语言模型与多模态模型，系统评测**世界知识、视觉理解、角色识别、幻觉控制、空间推理、创意写作、英文提示词生成、图像编辑指令、角色扮演、多轮上下文理解** 10 项能力。
 
@@ -126,13 +129,13 @@ python -m sanaebench leaderboard
 - 关闭联网搜索与外部知识库；记录思考模式、量化精度与视觉编码器版本。
 - 每道题推荐运行 **3 次** 取平均分。
 
-| 评级 | 分数区间 | 说明 |
-| --- | --- | --- |
-| **S · 现人神级** | ≥ 90 | 几乎完美掌握角色知识、视觉理解、推理与指令遵循 |
-| **A · 风祝级** | 80 – 89.9 | 综合能力优秀，仅在细节或创意表现上有轻微瑕疵 |
-| **B · 守矢参拜客** | 70 – 79.9 | 核心能力可靠，可胜任多数本地辅助与提示词生成任务 |
-| **C · 幻想乡新手** | 60 – 69.9 | 具备基础认知，但存在明显幻觉、漏项或约束失守 |
-| **D · 失去常识** | < 60 | 知识混淆或指令遵循能力较弱，尚难稳定用于实际工作流 |
+| 立绘 | 评级 | 分数区间 | 说明 |
+| :---: | --- | --- | --- |
+| <img src="docs/images/sanae_th123_spell.png" alt="现人神级" width="72" /> | **S · 现人神级** | ≥ 90 | 几乎完美掌握角色知识、视觉理解、推理与指令遵循 |
+| <img src="docs/images/sanae_th123_happy.png" alt="风祝级" width="72" /> | **A · 风祝级** | 80 – 89.9 | 综合能力优秀，仅在细节或创意表现上有轻微瑕疵 |
+| <img src="docs/images/sanae_th123_determined.png" alt="守矢参拜客" width="72" /> | **B · 守矢参拜客** | 70 – 79.9 | 核心能力可靠，可胜任多数本地辅助与提示词生成任务 |
+| <img src="docs/images/sanae_th123_sweat.png" alt="幻想乡新手" width="72" /> | **C · 幻想乡新手** | 60 – 69.9 | 具备基础认知，但存在明显幻觉、漏项或约束失守 |
+| <img src="docs/images/sanae_th123_surprised.png" alt="失去常识" width="72" /> | **D · 失去常识** | < 60 | 知识混淆或指令遵循能力较弱，尚难稳定用于实际工作流 |
 
 > 本套题目与权重为初版（v1.0），尚未经过大规模多模型实测校准；创意写作与角色扮演存在主观评分空间，后续可根据实测分布迭代调整。
 
@@ -147,6 +150,8 @@ SanaeBench/
 │   ├── manifest.json            # 视觉素材清单
 │   ├── README.md                # 素材放置说明
 │   └── recognition/             # 任务 03 多图泛化目录（图片已 gitignore）
+├── docs/
+│   └── images/                  # README 展示用《东方非想天则》黄昏绘立绘
 ├── sanaebench/                  # 零依赖 Python CLI 与评测核心
 │   ├── cli.py                   # CLI 入口
 │   ├── schema.py                # 题库校验、评级计算、图片元数据解析
@@ -172,3 +177,10 @@ SanaeBench/
 ## License
 
 MIT License
+
+---
+
+<div align="center">
+  <img src="docs/images/sanae_th123_pixel.png" alt="东风谷早苗像素绘" width="52" />
+  <p><sub>README 展示立绘出自《东方非想天则》（上海アリス幻樂団 / 黄昏フロンティア，绘师 Alphes，图源 THBWiki），仅用于非商业开源项目展示。</sub></p>
+</div>
