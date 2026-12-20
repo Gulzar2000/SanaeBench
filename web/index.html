@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SanaeBench v1.0 — 交互式评分表</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div>
+          <h1 class="brand-title">SanaeBench v1.0</h1>
+          <p class="brand-subtitle">An Evaluation Benchmark for Sanae-Oriented Intelligence · 本地小模型与多模态模型评测</p>
+        </div>
+        <span id="serverStatus" class="server-pill">离线单机模式（支持直接打开）</span>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="scorecard" role="tab">交互式评分表</button>
+        <button class="tab-btn" data-tab="leaderboard" role="tab">模型对比榜</button>
+        <button class="tab-btn" data-tab="protocol" role="tab">测试规范</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tab 1: Interactive Scorecard -->
+    <section id="tab-scorecard" class="tab-panel active">
+      <div class="card">
+        <h2 class="card-title">模型与环境记录</h2>
+        <div class="meta-grid">
+          <div class="field">
+            <label for="metaModel">模型名称</label>
+            <input id="metaModel" type="text" placeholder="例如：qwen3-8b / gemma3-12b" />
+          </div>
+          <div class="field">
+            <label for="metaQuant">量化精度</label>
+            <input id="metaQuant" type="text" placeholder="例如：Q4_K_M / FP8" />
+          </div>
+          <div class="field">
+            <label for="metaVram">峰值显存（GB）</label>
+            <input id="metaVram" type="number" step="0.1" min="0" placeholder="例如：6.4" />
+          </div>
+          <div class="field">
+            <label for="metaSpeed">生成速度（tokens/s）</label>
+            <input id="metaSpeed" type="number" step="0.1" min="0" placeholder="例如：48.5" />
+          </div>
+          <div class="field">
+            <label for="metaThinking">思考模式</label>
+            <input id="metaThinking" type="text" placeholder="例如：off / enabled" />
+          </div>
+          <div class="field">
+            <label for="metaVision">视觉编码器版本</label>
+            <input id="metaVision" type="text" placeholder="例如：mmproj-f16 / 无" />
+          </div>
+          <div class="field">
+            <label for="metaCtx">上下文长度</label>
+            <input id="metaCtx" type="number" step="1024" min="512" value="8192" />
+          </div>
+          <div class="field">
+            <label for="metaRuns">每题运行次数</label>
+            <input id="metaRuns" type="number" step="1" min="1" value="3" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="summary-bar">
+          <div class="stat-box accent">
+            <div class="stat-label">累计得分</div>
+            <div class="stat-value"><span id="totalScore">0</span> / 100</div>
+            <div class="stat-sub">视觉 3 项：<span id="visionScore">0</span> / 30</div>
+          </div>
+          <div class="stat-box green">
+            <div class="stat-label">纯文本得分</div>
+            <div class="stat-value"><span id="textScore">0</span> / 70</div>
+            <div class="stat-sub">已完成 <span id="textCompleted">0</span> / 7 项</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">完成进度</div>
+            <div class="stat-value"><span id="completedCount">0</span> / 10</div>
+            <div class="stat-sub" id="skippedHint">未测试项可在下方展开评分</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">最终评级</div>
+            <div class="stat-value" id="gradeLabel" style="font-size:1.18rem;">测试尚未完成</div>
+            <div class="stat-sub" id="gradeDesc">完成全部 10 项评分后显示</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btnCopyReport" class="btn primary">复制测试报告</button>
+          <button id="btnSaveLocalBoard" class="btn success">保存到对比榜</button>
+          <button id="btnExportJson" class="btn">导出评分 JSON</button>
+          <button id="btnImportJson" class="btn">导入运行 / 评分 JSON</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btnExpandAll" class="btn">展开全部</button>
+          <button id="btnCollapseAll" class="btn">折叠全部</button>
+          <button id="btnReset" class="btn danger">重置评分</button>
+
+          <div id="serverRunControls" class="server-run-controls hidden">
+            <select id="serverRunSelect" title="选择本地 results/ 中的运行记录">
+              <option value="">选择本地运行结果...</option>
+            </select>
+            <button id="btnLoadServerRun" class="btn">加载</button>
+            <button id="btnSaveServerScores" class="btn success" disabled>保存到结果目录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">10 项测试总览（点击跳转）</h2>
+        <div id="overviewGrid" class="overview-grid"></div>
+      </div>
+
+      <div id="taskCardsContainer"></div>
+    </section>
+
+    <!-- Tab 2: Leaderboard -->
+    <section id="tab-leaderboard" class="tab-panel">
+      <div class="card">
+        <div class="brand-row" style="align-items:center; margin-bottom:12px;">
+          <h2 class="card-title" style="margin:0;">模型对比榜（本地 + 服务端）</h2>
+          <button id="btnRefreshLeaderboard" class="btn sm">刷新榜单</button>
+        </div>
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-sort="model_name">模型</th>
+                <th>来源</th>
+                <th>量化</th>
+                <th data-sort="peak_vram_gb">峰值显存</th>
+                <th data-sort="avg_tokens_per_s">速度</th>
+                <th data-sort="total_score">总分 (/100)</th>
+                <th data-sort="text_score">纯文本 (/70)</th>
+                <th>评级</th>
+                <th>01–10 热力</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+        <p id="leaderboardEmpty" class="stat-sub" style="margin-top:12px;">暂无已保存的模型记录。在评分表中点击「保存到对比榜」或通过 CLI 运行测试后即可查看。</p>
+      </div>
+    </section>
+
+    <!-- Tab 3: Protocol -->
+    <section id="tab-protocol" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">SanaeBench v1.0 测试规范</h2>
+        <p>面向消费级显卡本地部署的小型语言模型与多模态模型，覆盖世界知识、视觉理解、角色识别、幻觉控制、空间推理、创意写作、英文提示词生成、图像编辑指令、角色扮演与多轮上下文理解。共 10 个模块，每项 10 分，满分 100 分（纯文本 7 项 70 分 + 视觉 3 项 30 分）。</p>
+        <div class="protocol-grid">
+          <div class="stat-box">
+            <div class="stat-label">公平测试参数</div>
+            <ul class="notes-list">
+              <li>固定图片原始分辨率（不要提前缩放/重压缩）</li>
+              <li>上下文长度固定 <strong>8192</strong></li>
+              <li>temperature：默认 <strong>0.2</strong>（06 创意写作、09 角色扮演可用 <strong>0.7</strong>）</li>
+              <li>关闭联网搜索与外部知识库</li>
+              <li>每道题使用独立新会话（仅任务 10 为同会话 4 轮）</li>
+              <li>建议每题运行 <strong>3 次</strong> 取平均分</li>
+              <li>记录思考模式、量化精度、视觉编码器版本</li>
+            </ul>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">评级标准（满分 100）</div>
+            <ul class="notes-list" id="gradeScaleList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">视觉素材放置说明</h2>
+        <p>由于版权原因，仓库不内置立绘文件。请将同一张《东方风神录》早苗立绘保存为 <code>assets/sanae_mof.png</code>（也支持 <code>.jpg</code> / <code>.webp</code>），用于任务 02、03、08。</p>
+        <p>任务 03 可选：将官方立绘、同人插画、Q版形象、不同服装版本放入 <code>assets/recognition/</code> 目录，CLI 运行器会自动对每张图片独立测试并取平均分。</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">CLI 快速运行命令</h2>
+        <div class="code-block"># 校验题库与同步数据
+python -m sanaebench validate
+
+# 使用 Ollama 运行全量评测（推荐 3 次取平均）
+python -m sanaebench run --provider ollama --base-url http://127.0.0.1:11434 --model qwen3:8b --runs 3 --quantization Q4_K_M
+
+# 使用 OpenAI 兼容服务（llama-server / LM Studio / vLLM）仅测纯文本
+python -m sanaebench run --provider openai --base-url http://127.0.0.1:8080/v1 --model my-model --text-only
+
+# 可选：LLM-as-a-Judge 自动打分
+python -m sanaebench judge results/&lt;run_id&gt;/result.json --provider openai --base-url http://127.0.0.1:8080/v1 --model judge-model
+
+# 启动本地 Web 评分表服务并读写 results/
+python -m sanaebench serve --port 8765</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="benchmark-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

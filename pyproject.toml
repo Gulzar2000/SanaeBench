@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sanaebench"
+version = "1.0.0"
+description = "SanaeBench v1.0 - An Evaluation Benchmark for Sanae-Oriented Intelligence"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+sanaebench = "sanaebench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sanaebench*"]
