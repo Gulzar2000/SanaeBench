@@ -141,6 +141,18 @@ python -m sanaebench leaderboard
 
 ---
 
+## 实测结果（Leaderboard）
+
+完整榜单见 [`reports/leaderboard.md`](reports/leaderboard.md)。
+
+| 排名 | 模型 | 量化 | 思考模式 | 峰值显存 | 速度 | 总分 (/100) | 纯文本 (/70) | 视觉 (/30) | 评级 | 详情 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced | Q4_K_M | on (default) | 12.49 GB | 70.59 tok/s | **55.22** | 42.34 | 12.88 | D · 失去常识 | [报告](reports/gemma4-12b-qat-q4_k_m/report.md) |
+
+> **关键发现（Gemma4-12B）**：多轮上下文追踪（`10`: 9.67/10）、空间推理（`05`: 8.67/10）与图像编辑指令（`08`: 8.5/10）表现突出；主要失分源于 **① 默认思考模式在 `max_tokens=2048` 下触发 10 轮空输出**（任务 03 占 7/9），以及 **② 东方 Project 知识幻觉与官方立绘细粒度视觉误认**（把青蛙发饰看成红花、把御币看成绿球长杖/白扇）。
+
+---
+
 ## 目录结构
 
 ```text
@@ -167,6 +179,9 @@ SanaeBench/
 │   ├── styles.css
 │   ├── app.js
 │   └── benchmark-data.js        # 由 `sanaebench sync-web` 自动生成
+├── reports/                     # 归档的实测报告、原始输出 JSON 与榜单
+│   ├── leaderboard.md
+│   └── gemma4-12b-qat-q4_k_m/
 ├── results/                     # 评测结果输出目录（已 gitignore）
 ├── tests/                       # stdlib unittest 测试集
 ├── pyproject.toml
