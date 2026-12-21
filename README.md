@@ -116,10 +116,10 @@ python -m sanaebench leaderboard
 
 ## 视觉测试素材配置
 
-由于版权规范，仓库不内置立绘文件。请参阅 [`assets/README.md`](assets/README.md)：
+标准图和三张识别图随仓库提供，可离线使用。请参阅 [`assets/README.md`](assets/README.md)：
 
 - 标准《东方风神录》早苗立绘：`assets/sanae_mof.png`（或 `.jpg` / `.webp`，用于任务 02、03、08）
-- 可选角色识别多图泛化集：`assets/recognition/`（放置官方/同人/Q版/不同服装图片，任务 03 将逐张测试并取平均分）
+- 角色识别多图泛化集：`assets/recognition/`（放置官方/同人/Q版/不同服装图片，任务 03 将逐张测试并取平均分）
 
 ---
 
@@ -161,7 +161,7 @@ SanaeBench/
 ├── assets/
 │   ├── manifest.json            # 视觉素材清单
 │   ├── README.md                # 素材放置说明
-│   └── recognition/             # 任务 03 多图泛化目录（图片已 gitignore）
+│   └── recognition/             # 任务 03 多图泛化目录（内置三张）
 ├── docs/
 │   └── images/                  # README 展示用《东方非想天则》黄昏绘立绘
 ├── sanaebench/                  # 零依赖 Python CLI 与评测核心

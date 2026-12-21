@@ -1,23 +1,9 @@
-# 视觉测试素材说明（Assets）
+# 视觉测试素材
 
-为遵守版权规范，本仓库**不内置**任何官方立绘或同人图片文件（已在 `.gitignore` 中排除）。
+仓库包含全部默认输入，无需联网下载。任务 02 和 08 使用 `sanae_mof.png`（256 × 512）。任务 03 逐张识别以下图片并取平均分。
 
-## 1. 标准测试立绘（任务 02、03、08）
+- `recognition/01_mof_official.png` 与标准图完全相同
+- `recognition/02_th123_tasofro.png` 为非想天则立绘
+- `recognition/03_comfy_fanart.png` 为同人图
 
-请准备用于对比测试的同一张《东方风神录》东风谷早苗立绘：
-
-- 参考来源：<https://www.stock2007.sakura.ne.jp/edp2016/03/Kotiya%20Sanae.html>
-- 保存路径：`assets/sanae_mof.png`（也支持 `.jpg`、`.jpeg`、`.webp`）
-
-> 建议保持图片原始分辨率，不要提前缩放或重压缩，以确保所有被测模型收到的输入完全一致。运行器会自动记录图片尺寸与 SHA-256 校验和。
-
-## 2. 角色识别多图泛化集（任务 03 可选）
-
-为避免模型仅记忆官方立绘，可在 `assets/recognition/` 目录下放入多张不同风格的图片，例如：
-
-- `01_official.png`（官方立绘）
-- `02_fanart.png`（同人插画）
-- `03_chibi.png`（Q版形象）
-- `04_alt_outfit.png`（不同服装版本）
-
-当 `assets/recognition/` 中存在图片时，CLI 运行器会自动对每张图单独发起一次全新会话并取平均分；若该目录为空，则默认回退使用 `assets/sanae_mof.*`。
+识别目录为空时回退到标准图。新增图片会改变测试集，比较结果时请核对报告中的 SHA-256。图片权利归各自权利人所有。

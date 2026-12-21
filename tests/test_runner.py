@@ -3,11 +3,12 @@ import struct
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from sanaebench.clients import OllamaClient, OpenAICompatibleClient, extract_thinking
+from sanaebench.clients import ModelResponse, OllamaClient, OpenAICompatibleClient, extract_thinking
 from sanaebench.runner import BenchmarkRunner, RunConfig
 
 
@@ -90,6 +91,23 @@ class TestRunner(unittest.TestCase):
     def tearDown(self) -> None:
         self.server.shutdown()
         self.server.server_close()
+
+    def test_empty_truncated_response(self):
+        for key, limit in [("finish_reason", None), ("done_reason", None), ("finish_reason", 128)]:
+            with self.subTest(key=key, limit=limit):
+                client = Mock()
+                client.chat.side_effect = [
+                    ModelResponse("", "", completion_tokens=128, prompt_tokens=5000,
+                                  raw_metadata={key: "length"}),
+                    ModelResponse("answer", "answer"),
+                ]
+                runner = BenchmarkRunner(client, RunConfig(model="test", max_tokens=limit))
+                result = runner._run_single_session(
+                    {"turns": ["prompt"]}, run_index=1, temperature=0.2
+                )
+                self.assertEqual(client.chat.call_count, 1 if limit else 2)
+                self.assertEqual(client.chat.call_args.kwargs["max_tokens"], limit or 3192)
+                self.assertEqual(result["final_content"], "" if limit else "answer")
 
     def test_extract_thinking(self) -> None:
         cleaned, think = extract_thinking("<think>step 1</think>\nFinal answer", "explicit")

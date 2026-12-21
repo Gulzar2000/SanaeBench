@@ -3,7 +3,7 @@
   "assets": {
     "sanae_mof": {
       "description": "《东方风神录》东风谷早苗官方立绘，用于任务 02（视觉理解）、03（角色识别）与 08（图像编辑指令）。",
-      "source_url": "https://www.stock2007.sakura.ne.jp/edp2016/03/Kotiya%20Sanae.html",
+      "path": "assets/sanae_mof.png",
       "preferred_filenames": [
         "sanae_mof.png",
         "sanae_mof.jpg",

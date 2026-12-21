@@ -160,12 +160,29 @@ class BenchmarkRunner:
                 max_tokens=self.config.max_tokens,
             )
 
+            # Some servers spend their entire default allowance on reasoning.
+            reason = resp.raw_metadata.get("finish_reason") or resp.raw_metadata.get("done_reason")
+            retry_limit = None
+            if not resp.content.strip() and reason == "length" and self.config.max_tokens is None:
+                available = self.config.context_length - (resp.prompt_tokens or 0)
+                used = resp.completion_tokens or 0
+                budget = min(available, max(4096, used * 2))
+                if budget > used:
+                    retry_limit = budget
+                    previous_elapsed = resp.elapsed_s
+                    resp = self.client.chat(
+                        messages, temperature=temperature, num_ctx=self.config.context_length,
+                        max_tokens=budget,
+                    )
+                    resp.elapsed_s += previous_elapsed
+
             # Feed only cleaned content (no <think> blocks) into subsequent multi-turn history.
             messages.append({"role": "assistant", "content": resp.content})
 
             turn_records.append(
                 {
                     "turn": turn_idx,
+                    "retry_max_tokens": retry_limit,
                     "prompt": prompt_text,
                     "content": resp.content,
                     "raw_content": resp.raw_content,

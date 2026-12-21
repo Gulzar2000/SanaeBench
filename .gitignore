@@ -13,7 +13,7 @@ venv/
 results/*
 !results/.gitkeep
 
-# Local artwork assets placed by user (do not commit copyrighted images)
+# Keep additional local images private by default
 assets/*.png
 assets/*.jpg
 assets/*.jpeg
@@ -21,6 +21,10 @@ assets/*.webp
 assets/*.gif
 assets/recognition/*
 !assets/recognition/.gitkeep
+!assets/sanae_mof.png
+!assets/recognition/01_mof_official.png
+!assets/recognition/02_th123_tasofro.png
+!assets/recognition/03_comfy_fanart.png
 
 # OS / Editor
 .DS_Store
